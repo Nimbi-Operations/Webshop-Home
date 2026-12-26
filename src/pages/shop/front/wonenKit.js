@@ -161,3 +161,6 @@ export function wnDot(name, fallback = () => null) {
   const word = n.split(/[\s/-]+/).find((w) => WN_DOT[w]);
   return word ? WN_DOT[word] : fallback(name);
 }
+
+/** Naam van de keuze op de productpagina. */
+export const keuzeNaam = () => tNL("Uitvoering");

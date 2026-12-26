@@ -4,3 +4,4 @@ export { WonenProductGrid } from './WonenCards';
 export { WonenProductView } from './WonenProduct';
 export { WonenCategoryNav, WonenCategoryWait, renderWonenSection, WONEN_SECTION_TYPES } from './WonenSections';
 export { wonenCss as css } from './wonenCss';
+export { keuzeNaam } from './wonenKit';

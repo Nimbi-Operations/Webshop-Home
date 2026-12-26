@@ -79,7 +79,7 @@ export function wonenCss(s) {
     + `${s} .shop-wn-look-scene{position:relative;overflow:hidden;background:var(--shop-surface)}`
     + `${s} .shop-wn-look-scene>img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover}`
     + `${s} .shop-wn-look[data-layout="full"] .shop-wn-look-scene>img{aspect-ratio:4/5;max-height:calc(100svh - 56px)}`
-    + `${s} .shop-wn-look-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(to top,rgba(22,18,12,.7) 0%,rgba(22,18,12,.2) 34%,rgba(22,18,12,0) 55%)}`
+    + `${s} .shop-wn-look-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(to top,rgba(22,18,12,.84) 0%,rgba(22,18,12,.58) 34%,rgba(22,18,12,0) 70%)}`
     + `${s} .shop-wn-look[data-layout="full"] .shop-wn-look-text{position:absolute;left:0;right:0;bottom:0;padding:0 16px 22px;color:#f8f5ef;pointer-events:none}`
     + `${s} .shop-wn-look[data-layout="full"] .shop-wn-look-text a{pointer-events:auto}`
     + `${s} .shop-wn-look-text h1,${s} .shop-wn-look-text h2{${head}font-weight:300;font-size:clamp(34px,6vw,84px);line-height:1;letter-spacing:-.025em;max-width:14ch;margin:0 0 10px;text-wrap:balance}`
@@ -146,7 +146,7 @@ export function wonenCss(s) {
     + `${s} main{min-height:calc(100svh - 56px)}`
     + `${s} .shop-wn-cathero{position:relative;margin:4px -16px 0;background:var(--shop-surface);overflow:hidden}`
     + `${s} .shop-wn-cathero img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}`
-    + `${s} .shop-wn-cathero::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(22,18,12,.62),rgba(22,18,12,0) 55%);pointer-events:none}`
+    + `${s} .shop-wn-cathero::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(22,18,12,.82),rgba(22,18,12,.5) 38%,rgba(22,18,12,0) 72%);pointer-events:none}`
     + `${s} .shop-wn-cathead[data-img="0"] .shop-wn-cathero::after{display:none}${s} .shop-wn-cathead[data-img="0"] .shop-wn-cathero{background:none;margin:0}`
     + `${s} .shop-wn-cathero-text{position:absolute;left:16px;right:16px;bottom:16px;z-index:1;color:#f8f5ef}`
     + `${s} .shop-wn-cathead[data-img="0"] .shop-wn-cathero-text{position:static;color:var(--shop-text)}`
@@ -158,7 +158,7 @@ export function wonenCss(s) {
     + `${s} .shop-wn-catlinks sup{color:var(--shop-muted);font-size:12px;margin-left:3px}`
     // Filters: een knop boven de producten; open = een lade van links met een donkere laag over de rest.
     + `${s} aside[aria-label="Filters"]{flex:0 0 100%!important;max-width:none!important;min-width:0!important}`
-    + `${s} aside[aria-label="Filters"]>button:first-child{width:auto!important;min-height:44px;padding:0 20px!important;border:1px solid var(--shop-text)!important;background:transparent!important;color:var(--shop-text)!important;border-radius:999px!important;font-size:15px!important}`
+    + `${s} aside[aria-label="Filters"]>button:first-child,${s} .shop-lijst-balk>.shop-filter-knop{width:auto!important;min-height:44px;padding:0 20px!important;border:1px solid var(--shop-text)!important;background:transparent!important;color:var(--shop-text)!important;border-radius:999px!important;font-size:15px!important}${s} .shop-filter-dicht.shop-filter-dicht{display:inline-flex;align-items:center}`
     + `${s} aside[aria-label="Filters"]:has(>button[aria-expanded="true"]){position:fixed;inset:0 auto 0 0;width:min(420px,92vw);z-index:95;background:var(--shop-bg);overflow-y:auto;padding:16px 20px 40px;box-sizing:border-box;box-shadow:0 0 0 100vmax rgba(22,18,12,.45);margin:0}`
     + `${s} aside[aria-label="Filters"]:has(>button[aria-expanded="true"])>button:first-child{margin-bottom:12px!important}`
     + `${s} aside[aria-label="Filters"] label{min-height:40px;display:flex;align-items:center}`

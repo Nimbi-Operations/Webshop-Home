@@ -23,14 +23,14 @@ export function WonenCard({ p, i = 0, go, onPick = null, root = '', money, shape
   const dots = colors.map((c) => ({ c, d: wnDot(c, colorDot) })).filter((x) => x.d);
   const out = p.in_stock === false;
   const isNew = (p.badges || []).some((b) => b?.kind === 'new');
-  const tag = out ? tNL("Uitverkocht") : sale ? tNL("Sale") : isNew ? tNL("Nieuw") : null;
+  const tag = out ? tNL("Uitverkocht") : sale || p.has_sale ? tNL("Sale") : isNew ? tNL("Nieuw") : null;
   return (
     <a href={`${root}${to}`} className="shop-wn-card" data-shape={shape || undefined}
       onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; e.preventDefault(); if (onPick) onPick(p, i); go(to); }}>
       <span className="shop-wn-card-media" data-two={img2 ? '1' : '0'}>
         {img && <img className="shop-wn-card-img1" src={sizedSrc(img, 640)} srcSet={srcSetOf(img)} sizes={sizes} width="800" height="1000" alt={productAlt(p)} loading="lazy" decoding="async" />}
         {img2 && <img className="shop-wn-card-img2" src={sizedSrc(img2, 640)} srcSet={srcSetOf(img2)} sizes={sizes} width="800" height="1000" alt="" loading="lazy" decoding="async" />}
-        {tag && <span className="shop-wn-tag" data-kind={out ? 'out' : sale ? 'sale' : 'new'}>{tag}</span>}
+        {tag && <span className="shop-wn-tag" data-kind={out ? 'out' : sale || p.has_sale ? 'sale' : 'new'}>{tag}</span>}
       </span>
       <span className="shop-wn-card-body">
         <span className="shop-wn-card-title">{p.title}</span>
