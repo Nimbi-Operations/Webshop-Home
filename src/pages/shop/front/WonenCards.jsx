@@ -5,6 +5,7 @@
 // direct erin; meer uitvoeringen: eerst kiezen (keuzelijst), of naar het product als dat handiger is.
 // Opmaak: front/wonenCss.js.
 
+import { winkelWoord } from './shopTexts';
 import React, { useContext, useState } from 'react';
 import { tNL } from '../../../i18n/tNL';
 import { ShopLook, secondImage, productImg, colorDot } from './proKit';
@@ -41,7 +42,7 @@ export function WonenCard({ p, i = 0, go, onPick = null, root = '', money, shape
         </span>
         {dots.length > 1 && (
           <span className="shop-wn-dots" role="img" aria-label={colors.join(', ')}>
-            {dots.slice(0, 5).map((x) => <i key={x.c} style={{ background: x.d }} />)}
+            {dots.slice(0, 5).map((x) => <i key={x.c} data-kleur="" style={{ background: x.d }} />)}
             {dots.length > 5 && <small>+{dots.length - 5}</small>}
           </span>
         )}
@@ -124,7 +125,7 @@ export function WonenQuickAdd({ api, p, detail: given = null, go, compact = fals
         </select>
       )}
       <button type="button" className="shop-wn-quick-btn" disabled={state === 'busy' || (state === 'choose' && !sku)} onClick={click}>
-        {state === 'busy' ? tNL("Bezig…") : tNL("In mandje")}
+        {state === 'busy' ? tNL("Bezig…") : winkelWoord("In mandje")}
       </button>
       {state && !['busy', 'choose'].includes(state) && <p className="shop-wn-quick-err" role="alert">{state}</p>}
     </div>

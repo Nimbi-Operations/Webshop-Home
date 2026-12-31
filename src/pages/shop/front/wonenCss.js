@@ -4,7 +4,9 @@
 // Alleen klassen met shop-wn-, plus een paar regels die gewone onderdelen (filters, zoekveld, sorteren) in deze stijl
 // zetten. themeKit voegt dit alleen toe als het thema Wonen gebruikt. Kleuren en letters uit de themavariabelen.
 
-export function wonenCss(s) {
+import { vormWaarden } from './vormCss';
+
+export function wonenCss(s, nieuw = false) {
   const head = 'font-family:var(--shop-font-heading);font-weight:400;letter-spacing:-.015em;';
   const tap = 'min-height:44px;display:inline-flex;align-items:center;';
   return ''
@@ -79,6 +81,8 @@ export function wonenCss(s) {
     + `${s} .shop-wn-look-scene{position:relative;overflow:hidden;background:var(--shop-surface)}`
     + `${s} .shop-wn-look-scene>img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover}`
     + `${s} .shop-wn-look[data-layout="full"] .shop-wn-look-scene>img{aspect-ratio:4/5;max-height:calc(100svh - 56px)}`
+    // Donkere ondergrond onder een foto met tekst erop: leesbaar zolang de foto laadt, en in de donkere stand blijft het vlak donker.
+    + (nieuw ? `${s} .shop-wn-look[data-layout="full"] .shop-wn-look-scene,${s} .shop-wn-cathead:not([data-img="0"]) .shop-wn-cathero:has(>img){background:#16120c}` : '')
     + `${s} .shop-wn-look-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(to top,rgba(22,18,12,.84) 0%,rgba(22,18,12,.58) 34%,rgba(22,18,12,0) 70%)}`
     + `${s} .shop-wn-look[data-layout="full"] .shop-wn-look-text{position:absolute;left:0;right:0;bottom:0;padding:0 16px 22px;color:#f8f5ef;pointer-events:none}`
     + `${s} .shop-wn-look[data-layout="full"] .shop-wn-look-text a{pointer-events:auto}`
@@ -89,6 +93,7 @@ export function wonenCss(s) {
     + `${s} .shop-wn-dot{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border:0;padding:0;background:none;cursor:pointer;z-index:2;display:flex;align-items:center;justify-content:center}`
     + `${s} .shop-wn-dot span{width:18px;height:18px;border-radius:50%;background:rgba(248,245,239,.92);box-shadow:0 0 0 6px rgba(248,245,239,.32),0 2px 10px rgba(0,0,0,.25);transition:transform .2s ease}`
     + `${s} .shop-wn-dot[aria-expanded="true"] span,${s} .shop-wn-dot:hover span{transform:scale(1.2)}`
+    + (nieuw ? `@media (max-width:700px){${s} .shop-wn-look[data-layout="full"] .shop-wn-dot[data-laag]{display:none}}` : '') // daar staat de tekst met de link
     + `@media (prefers-reduced-motion:no-preference){${s} .shop-wn-dot span{animation:shop-wn-breathe 2.8s ease-in-out infinite}${s} .shop-wn-dot:nth-of-type(2n) span{animation-delay:1.1s}}`
     + `@keyframes shop-wn-breathe{0%,100%{box-shadow:0 0 0 6px rgba(248,245,239,.32),0 2px 10px rgba(0,0,0,.25)}50%{box-shadow:0 0 0 11px rgba(248,245,239,.12),0 2px 10px rgba(0,0,0,.25)}}`
     // Kaartje bij een stip: op een telefoon onderin het scherm (duim), op een groter scherm naast de stip.
@@ -157,11 +162,16 @@ export function wonenCss(s) {
     + `${s} .shop-wn-catlinks a{${tap}justify-content:center;min-width:44px;flex:none;white-space:nowrap;color:var(--shop-text);text-decoration:none;font-size:16px;border-bottom:1px solid var(--shop-border)}${s} .shop-wn-catlinks a:hover{border-bottom-color:currentColor}`
     + `${s} .shop-wn-catlinks sup{color:var(--shop-muted);font-size:12px;margin-left:3px}`
     // Filters: een knop boven de producten; open = een lade van links met een donkere laag over de rest.
-    + `${s} aside[aria-label="Filters"]{flex:0 0 100%!important;max-width:none!important;min-width:0!important}`
-    + `${s} aside[aria-label="Filters"]>button:first-child,${s} .shop-lijst-balk>.shop-filter-knop{width:auto!important;min-height:44px;padding:0 20px!important;border:1px solid var(--shop-text)!important;background:transparent!important;color:var(--shop-text)!important;border-radius:999px!important;font-size:15px!important}${s} .shop-filter-dicht.shop-filter-dicht{display:inline-flex;align-items:center}`
-    + `${s} aside[aria-label="Filters"]:has(>button[aria-expanded="true"]){position:fixed;inset:0 auto 0 0;width:min(420px,92vw);z-index:95;background:var(--shop-bg);overflow-y:auto;padding:16px 20px 40px;box-sizing:border-box;box-shadow:0 0 0 100vmax rgba(22,18,12,.45);margin:0}`
-    + `${s} aside[aria-label="Filters"]:has(>button[aria-expanded="true"])>button:first-child{margin-bottom:12px!important}`
-    + `${s} aside[aria-label="Filters"] label{min-height:40px;display:flex;align-items:center}`
+    + (nieuw ? `${s} .shop-filters{flex:0 0 100%!important;max-width:none!important;min-width:0!important}`
+      + `${s} .shop-filters>button:first-child,${s} .shop-lijst-balk>.shop-filter-knop{width:auto!important;min-height:44px;padding:0 20px!important;border:1px solid var(--shop-text)!important;background:transparent!important;color:var(--shop-text)!important;border-radius:999px!important;font-size:15px!important}${s} .shop-filter-dicht.shop-filter-dicht{display:inline-flex!important;align-items:center}`
+      + `@media (min-width:801px){${s} div:has(>.shop-filters){position:relative}${s} .shop-filters:has(>button[aria-expanded="false"]){position:absolute;left:0;top:0;z-index:1}${s} .shop-lijstkop{min-height:46px;padding-left:180px}}`
+      + `${s} .shop-filters:has(>button[aria-expanded="true"]){position:fixed;inset:0 auto 0 0;width:min(420px,92vw);z-index:95;background:var(--shop-bg);overflow-y:auto;padding:16px 20px 40px;box-sizing:border-box;box-shadow:0 0 0 100vmax rgba(22,18,12,.45);margin:0}`
+      + `${s} .shop-filters:has(>button[aria-expanded="true"])>button:first-child{margin-bottom:12px!important}`
+      + `${s} .shop-filters label{min-height:40px;display:flex;align-items:center}` : `${s} aside[aria-label="Filters"]{flex:0 0 100%!important;max-width:none!important;min-width:0!important}`
+      + `${s} aside[aria-label="Filters"]>button:first-child,${s} .shop-lijst-balk>.shop-filter-knop{width:auto!important;min-height:44px;padding:0 20px!important;border:1px solid var(--shop-text)!important;background:transparent!important;color:var(--shop-text)!important;border-radius:999px!important;font-size:15px!important}${s} .shop-filter-dicht.shop-filter-dicht{display:inline-flex;align-items:center}`
+      + `${s} aside[aria-label="Filters"]:has(>button[aria-expanded="true"]){position:fixed;inset:0 auto 0 0;width:min(420px,92vw);z-index:95;background:var(--shop-bg);overflow-y:auto;padding:16px 20px 40px;box-sizing:border-box;box-shadow:0 0 0 100vmax rgba(22,18,12,.45);margin:0}`
+      + `${s} aside[aria-label="Filters"]:has(>button[aria-expanded="true"])>button:first-child{margin-bottom:12px!important}`
+      + `${s} aside[aria-label="Filters"] label{min-height:40px;display:flex;align-items:center}`)
     // ── Productpagina: galerij links, vast paneel rechts ──
     + `${s} .shop-wn-pdp{display:flex;flex-direction:column;gap:22px;margin-top:6px}`
     + `${s} .shop-wn-pdp-main{display:contents}${s} .shop-wn-gallery,${s} .shop-wn-swipehint{order:1}${s} .shop-wn-buy{order:2}${s} .shop-wn-details{order:3}`
@@ -193,7 +203,7 @@ export function wonenCss(s) {
     + `${s} .shop-wn-facts>div{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;padding:11px 0;border-bottom:1px solid var(--shop-border);font-size:15px}`
     + `${s} .shop-wn-facts dt{color:var(--shop-muted)}${s} .shop-wn-facts dd{margin:0}`
     // Koopknop blijft op een telefoon onderin in beeld (duimbereik).
-    + `${s} .shop-wn-addrow{display:flex;gap:10px;position:sticky;bottom:0;z-index:5;background:var(--shop-bg);margin:0 -16px;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--shop-border)}`
+    + (nieuw ? `@media (max-width:960px){${s}:has(.shop-wn-addrow) .shop-hulpknop{bottom:104px}}${s} .shop-wn-addrow{display:flex;gap:10px;position:sticky;bottom:0;z-index:5;background:var(--shop-bg);margin:0 -16px;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--shop-border)}` : `${s} .shop-wn-addrow{display:flex;gap:10px;position:sticky;bottom:0;z-index:5;background:var(--shop-bg);margin:0 -16px;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--shop-border)}`)
     + `${s} .shop-wn-addrow select{width:76px;height:52px;border:1px solid var(--shop-border);background:var(--shop-bg);color:var(--shop-text);padding:0 10px;border-radius:var(--shop-radius)}`
     + `${s} .shop-wn-add{flex:1;height:52px;border:0;background:var(--shop-primary);color:var(--shop-button-text);font:inherit;font-size:16px;cursor:pointer;border-radius:var(--shop-radius)}${s} .shop-wn-add:hover{opacity:.9}`
     + `${s} .shop-wn-samples{background:var(--shop-surface);padding:14px 16px}${s} .shop-wn-samples p{margin:0 0 8px;font-size:15px;line-height:1.45}${s} .shop-wn-samples b{font-weight:600}`
@@ -262,9 +272,19 @@ export function wonenCss(s) {
     + `${s} .shop-wn-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;overflow:visible;margin:0;padding:0}`
     + `${s} .shop-wn-shot{flex:none}${s} .shop-wn-shot:first-child,${s} .shop-wn-gallery[data-count="2"] .shop-wn-shot,${s} .shop-wn-gallery[data-count="4"] .shop-wn-shot:last-child,${s} .shop-wn-gallery[data-count="6"] .shop-wn-shot:last-child{grid-column:span 2}`
     + `${s} .shop-wn-swipehint{display:none}`
-    + `${s} .shop-wn-buy{position:sticky;top:92px;max-height:calc(100vh - 110px);overflow-y:auto;scrollbar-width:thin;padding-right:4px}`
+    + (nieuw ? `${s} .shop-wn-buy{align-self:end;position:sticky;bottom:24px;min-height:calc(100vh - 116px)}` : `${s} .shop-wn-buy{position:sticky;top:92px;max-height:calc(100vh - 110px);overflow-y:auto;scrollbar-width:thin;padding-right:4px}`) // hoger dan het scherm: schuift mee tot de onderkant in beeld is
     + `${s} .shop-wn-addrow{position:static;margin:0;padding:0;border:0;background:none}`
     + `${s} .shop-wn-block{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:40px;padding:40px 0}${s} .shop-wn-block>h2{margin:0}`
     + `${s} .shop-wn-details{margin-top:64px}}`
     + `@media (prefers-reduced-motion:reduce){${s} .shop-wn-card-media img{transition:none!important;transform:none!important}${s} .shop-wn-panel,${s} .shop-wn-hotcard{animation:none!important}}`;
 }
+
+// Binnenpagina's en rijen in de stijl Wonen (waarden voor front/vormCss.js): een lookbook. Grote dunne koppen, velden
+// met alleen een onderlijn en staande productfoto's, ook in de winkelwagen.
+export const wonenVorm = (s) => vormWaarden(s, {
+  rand: 'clamp(16px,1.7vw,24px)',
+  'kop-letter': 0.44, kop: 'clamp(44px,7vw,104px)', 'kop-dik': 300, 'kop-spatie': '-.035em', 'kop-regel': 0.96, 'kop-onder': 'clamp(28px,4.4vw,64px)', kop2: 'clamp(26px,2.5vw,36px)', 'kop2-dik': 400, 'kop2-spatie': '-.018em', kop3: '19px',
+  'vlak-rand': 0, 'vlak-boven': '1px solid var(--shop-text)', 'vlak-pad': '24px 0 8px', 'bon-pad': 'clamp(26px,3vw,44px)', veld: 'transparent', 'veld-dikte': '0 0 1px', 'veld-hoek': 0, 'veld-pad': '10px 0', 'tekst-dikte': '1px', 'tekst-pad': '12px 14px', 'label-dik': 500, 'knop-hoog': '54px', 'knop-dik': 500,
+  'foto-hoek': 0, 'foto-lucht': 0, 'foto-pas': 'cover', 'foto-meng': 'normal', kaart: '280px', 'kaart-dik': 400, 'merk-bg': 'transparent', 'merk-tekst': 'var(--shop-accent)', 'merk-rand': 0, mand: '136px', 'mand-verh': '4/5',
+})
+  + `${s} .shop-bonregel.shop-bontotaal,${s} .shop-wcard-naam,${s} .shop-rubrieken a{font-family:var(--shop-font-heading);font-weight:400}${s} .shop-bonregel.shop-bontotaal{font-size:27px;font-variant-numeric:lining-nums}${s} .shop-wcard-naam{font-size:19px;line-height:1.2}${s} .shop-rubrieken a{font-size:26px;min-height:64px}${s} .shop-badge{padding:0}`;

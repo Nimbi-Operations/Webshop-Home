@@ -1,5 +1,5 @@
 // Homepagesecties en categoriekop in de stijl Wonen (layout.header = 'wonen'), richting lookbook en interieur.
-// Dezelfde instellingen als de andere stijlen (backend theme.js SECTION_TYPES), een eigen vorm:
+// Dezelfde instellingen als de andere stijlen, een eigen vorm:
 //  - lookbook: een kamerbeeld met stippen op de producten. Een stip opent een kaartje met foto, naam, prijs en
 //    "In mandje". Opbouw 'full' (volle breedte, kop linksonder) of 'split' (beeld en ernaast de producten).
 //    Zonder eigen beeld neemt het de foto van een product uit de ruimte; zonder stippen toont het de producten ernaast.
@@ -18,9 +18,10 @@ import { safeImg, linkHref, nodeSlug } from './themeKit';
 import { useLoad, useAutoImage, linkSource, useTopCategories, firstImage, useSourceProducts, sourceLink } from './storeData';
 import { roomFromLink, srcSetOf, sizedSrc, hotspotSide, singleChoice } from './wonenKit';
 import { WonenMasonry, WonenQuickAdd } from './WonenCards';
-import { ShopLook, productImg } from './proKit';
+import { ShopLook, productImg, aantalProducten } from './proKit';
 import { productPath } from '../productPath';
-import { tShop } from './shopTexts';
+import { tShop, inZin } from './shopTexts';
+import { nieuw } from './vorm'; // vorige of nieuwe vorm van de winkel
 
 export const WONEN_SECTION_TYPES = ['hero', 'lookbook', 'category_tiles', 'product_carousel', 'promo_banner', 'usp_bar', 'faq', 'text_image'];
 const enc = encodeURIComponent;
@@ -153,7 +154,7 @@ function Lookbook({ api, s, root, go, first, boven = first }) {
           style={{ objectPosition: `${fx}% 50%` }} width="1600" height="1067" alt={own ? (s.image_alt || '') : ''} fetchpriority={boven ? 'high' : undefined} loading={boven ? 'eager' : 'lazy'} />}
         {layout === 'full' && <div className="shop-wn-look-shade" aria-hidden="true" />}
         {spots.map((h, i) => h.show && (
-          <button key={`${h.ref}-${i}`} type="button" className="shop-wn-dot" style={{ left: `${h.x}%`, top: `${h.y}%` }} aria-expanded={open === i}
+          <button key={`${h.ref}-${i}`} type="button" className="shop-wn-dot" data-laag={nieuw() ? h.y > 65 ? '1' : undefined : undefined} style={{ left: `${h.x}%`, top: `${h.y}%` }} aria-expanded={open === i}
             aria-label={tNLt`Product ${i + 1} van ${hots.length} in dit beeld`} onClick={() => setOpen(open === i ? null : i)}>
             <span aria-hidden="true" />
           </button>
@@ -162,7 +163,7 @@ function Lookbook({ api, s, root, go, first, boven = first }) {
         {layout === 'full' && text}
       </div>
       {layout === 'split' && products.length > 0 && (
-        <ul className="shop-wn-rows" aria-label={s.room ? tNLt`Uit de ${String(s.room).toLowerCase()}` : tNL("Producten")}>
+        <ul className="shop-wn-rows" aria-label={s.room ? tNLt`Uit de ${inZin(s.room)}` : tNL("Producten")}>
           {products.slice(0, 4).map((p) => <RoomRow key={p.ref} api={api} p={p} go={go} />)}
         </ul>
       )}
@@ -180,7 +181,7 @@ function RoomPanel({ api, tile, room, root, go, id, labelledBy }) {
       <div className="shop-wn-roomimg">{img && <img src={sizedSrc(img, 960)} srcSet={srcSetOf(img)} sizes="(max-width: 900px) 100vw, 58vw" width="1600" height="1067" alt={own ? (tile.image_alt || '') : ''} loading="lazy" decoding="async" />}</div>
       <div className="shop-wn-roomside">
         <ul className="shop-wn-rows">{products.slice(0, 4).map((p) => <RoomRow key={p.ref} api={api} p={p} go={go} />)}</ul>
-        <ThemeLink link={tile.link} root={root} go={go} className="shop-wn-look-link">{tNLt`Alles voor de ${String(tile.label).toLowerCase()}`}</ThemeLink>
+        <ThemeLink link={tile.link} root={root} go={go} className="shop-wn-look-link">{tNLt`Alles voor de ${inZin(tile.label)}`}</ThemeLink>
       </div>
     </div>
   );
@@ -366,16 +367,19 @@ export function WonenCategoryNav({ trail, kids, go, title, showTitle = true }) {
   const intro = node?.seo_description ? String(node.seo_description) : null;
   return (
     <div className="shop-wn-cathead" data-img={img ? '1' : '0'}>
-      <nav aria-label={tNL("Kruimelpad")} className="shop-wn-crumbs">
+      {nieuw() ? trail && <nav aria-label={tNL("Kruimelpad")} className="shop-wn-crumbs">
         <a href="./" onClick={(e) => { e.preventDefault(); go('/producten'); }}>{tNL("Alle producten")}</a>
         {(trail || []).slice(0, -1).map((n) => <React.Fragment key={n.path}><span aria-hidden="true">/</span><a href={`categorie/${nodeSlug(n)}`} onClick={(e) => open(e, n)}>{tShop(n.name)}</a></React.Fragment>)}
-      </nav>
+      </nav> : <nav aria-label={tNL("Kruimelpad")} className="shop-wn-crumbs">
+        <a href="./" onClick={(e) => { e.preventDefault(); go('/producten'); }}>{tNL("Alle producten")}</a>
+        {(trail || []).slice(0, -1).map((n) => <React.Fragment key={n.path}><span aria-hidden="true">/</span><a href={`categorie/${nodeSlug(n)}`} onClick={(e) => open(e, n)}>{tShop(n.name)}</a></React.Fragment>)}
+      </nav>}
       {node && (
         <div className="shop-wn-cathero">
           {img && <img src={sizedSrc(img, 1280)} srcSet={srcSetOf(img)} sizes="100vw" width="1600" height="900" alt="" fetchpriority="high" />}
           <div className="shop-wn-cathero-text">
             {showTitle && <h1 className="shop-wn-cattitle">{title}</h1>}
-            {node.count != null && <p>{node.count === 1 ? tNL("1 product") : tNLt`${node.count} producten`}</p>}
+            {node.count != null && <p>{nieuw() ? aantalProducten(node.count) : node.count === 1 ? tNL("1 product") : tNLt`${node.count} producten`}</p>}
           </div>
         </div>
       )}

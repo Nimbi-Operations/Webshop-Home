@@ -15,18 +15,20 @@ import { StoreAvailability } from '../omni/OmniStorefront';
 import { ProductQuestionLink } from '../service/ShopService';
 import { CmsBlocks, BrandTeaser } from './CmsViews';
 import { ShopLook } from './proKit';
+import { toonPrijs } from './geld';
 import { shownAttributes, attrLabel, attrValue } from './ProProduct';
 import { merchantHidden } from '../merchantVisibility';
 import { ColorwayChoice } from './ColorwayChoice';
-import { tShop } from './shopTexts';
+import { tShop, winkelWoord, inZin } from './shopTexts';
 import { deliveryText as estimateText, returnCheckText } from '../levering';
-import { productAlt } from '../legal/a11y';
+import { productAlt, useSchuifFocus } from '../legal/a11y';
 import { ReportLink } from '../legal/LegalPages';
 import UgcGallery from './UgcGallery';
 import ProductSafety from './ProductSafety';
 import { parseDimensions, sizeLabel, attrOf, isMadeToOrder, stockLine, variantLead, srcSetOf, sizedSrc, sampleRef, singleChoice, wnDot } from './wonenKit';
 import { WonenCard, WonenQuickAdd } from './WonenCards';
 import { useLoad } from './storeData';
+import { nieuw } from './vorm'; // vorige of nieuwe vorm van de winkel
 
 const enc = encodeURIComponent;
 function nav(go, to) { return (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; e.preventDefault(); go(to); }; }
@@ -77,7 +79,7 @@ export function DimensionDrawing({ dims, seat = null }) {
         <line x1={x0 - 16} y1={y0} x2={x0 - 16} y2={y0 + fh} className="shop-wn-dims-line" />
         <text x={x0 - 24} y={y0 + fh / 2} className="shop-wn-dims-text" textAnchor="end" dominantBaseline="middle">{sizeLabel(h || dims.d, u)}</text>
       </>}
-      {dp ? <text x={x0 + fw + ox / 2 + 10} y={y0 - ox / 2 - 4} className="shop-wn-dims-text">{sizeLabel(dp, u)}</text> : null}
+      {dp ? <text x={x0 + fw + ox / 2 + (nieuw() ? 18 : 10)} y={y0 - ox / 2 - 4} className="shop-wn-dims-text">{sizeLabel(dp, u)}</text> : null}
     </svg>
   );
 }
@@ -99,7 +101,7 @@ function RoomSet({ api, p, room, go }) {
     <section className="shop-wn-set" aria-labelledby="shop-wn-set-h">
       <div className="shop-wn-head">
         <h2 id="shop-wn-set-h" className="shop-wn-h2">{tNL("In deze kamer")}</h2>
-        <a className="shop-wn-look-link" href={`${root}/producten?kenmerk=${enc(`ruimte=${room}`)}`} onClick={nav(go, `/producten?kenmerk=${enc(`ruimte=${room}`)}`)}>{tNLt`Alles voor de ${String(tShop(room)).toLowerCase()}`}</a>
+        <a className="shop-wn-look-link" href={`${root}/producten?kenmerk=${enc(`ruimte=${room}`)}`} onClick={nav(go, `/producten?kenmerk=${enc(`ruimte=${room}`)}`)}>{tNLt`Alles voor de ${inZin(tShop(room))}`}</a>
       </div>
       <ul className="shop-wn-setlist">
         {items.map((x, i) => (
@@ -138,8 +140,7 @@ export function WonenProductView(props) {
   const [showVideo, setShowVideo] = useState(false);
   const hasVideo = !!videoMode(extras?.video);
   const images = Array.isArray(props.images) ? props.images : (p.images || []);
-  const price = variant?.price ?? base?.price;
-  const list = variant ? variant.list_price : base?.list_price;
+  const { price, list, from } = toonPrijs(sizeVariants, variant, base); // nog niets gekozen en de prijzen verschillen: "vanaf"
   const onSale = list != null && price != null && Number(list) > Number(price) + 0.004;
   const pct = onSale ? Math.round((1 - Number(price) / Number(list)) * 100) : 0;
   const desc = textOnly(p.description);
@@ -174,6 +175,7 @@ export function WonenProductView(props) {
   ].filter(Boolean);
   const room = String(attrOf(p.attributes, 'ruimte') || '').split(',')[0].trim() || null;
   const shots = images.slice(0, 8);
+  const galerij = useSchuifFocus(shots.length);
   return (
     <div className="shop-wn-pdp-wrap">
       <nav aria-label={tNL("Kruimelpad")} className="shop-wn-crumbs">
@@ -185,7 +187,7 @@ export function WonenProductView(props) {
       </nav>
       <div className="shop-wn-pdp">
         <div className="shop-wn-pdp-main">
-          <div className="shop-wn-gallery" data-count={shots.length}>
+          <div ref={galerij} role="group" aria-label={tNL("Foto's")} className="shop-wn-gallery" data-count={shots.length}>
             {showVideo && hasVideo ? <ProductVideo video={extras.video} start style={{ marginTop: 0 }} /> : shots.map((u, i) => (
               <figure key={u} className="shop-wn-shot" data-active={i === img ? '1' : '0'}>
                 <img src={sizedSrc(u, 960)} srcSet={srcSetOf(u)} sizes="(max-width: 900px) 88vw, 60vw" width="1200" height="1500"
@@ -235,13 +237,12 @@ export function WonenProductView(props) {
           {p.brand && <a className="shop-wn-brandlink" href={`${root}/?merk=${enc(p.brand)}`} onClick={nav(go, `/?merk=${enc(p.brand)}`)}>{p.brand}</a>}
           <h1 className="shop-wn-title">{p.title}</h1>
           <div className="shop-wn-pricerow">
-            <span className={`shop-wn-price${onSale ? ' shop-wn-price--sale' : ''}`}>{eur(price)}</span>
+            <span className={`shop-wn-price${onSale ? ' shop-wn-price--sale' : ''}`}>{nieuw() && (from && <small className="shop-vanaf">{tNL("vanaf")} </small>)}{eur(price)}</span>
             {onSale && <s className="shop-wn-old"><span className="shop-sr-only">{tNL("Oude prijs")} </span>{eur(list)}</s>}
             <span className="shop-wn-vat">{tNL("Inclusief btw")}</span>
           </div>
           <ProductExtras api={api} refId={p.ref} variant={variant} product={p} go={go} onData={setIns} hideDelivery />
-          <ColorwayChoice colorways={colorways.map((c) => (/^https:\/\//.test(c.image || '') ? { ...c, image: sizedSrc(c.image, 320) } : c))} value={props.colorway ?? null} onPick={pickColorway} dotOf={(c) => swatchColor(c, plus.swatches, swatchOf) || wnDot(c)} labelStyle={{ fontSize: 14, fontWeight: 600, margin: '0 0 10px' }} />
-          {material && <p className="shop-wn-material"><span>{tNL("Materiaal")}</span> {material}</p>}
+          <ColorwayChoice colorways={colorways.map((c) => (/^https:\/\//.test(c.image || '') ? { ...c, image: sizedSrc(c.image, 320) } : c))} value={props.colorway ?? null} onPick={pickColorway} dotOf={(c) => swatchColor(c, plus.swatches, swatchOf) || wnDot(c)} labelStyle={{ fontSize: 14, fontWeight: 600, margin: '0 0 10px' }} />{!nieuw() && (material && <p className="shop-wn-material"><span>{tNL("Materiaal")}</span> {material}</p>)}
           {choice && (
             <div className="shop-wn-choice">
               <div className="shop-wn-label"><span>{tNL("Uitvoering")}</span><SizeChart chart={extras?.size_chart} /></div>
@@ -253,7 +254,7 @@ export function WonenProductView(props) {
                   return (
                     <button key={v.sku_ref} type="button" className="shop-wn-variant" disabled={!ok} aria-pressed={variant?.sku_ref === v.sku_ref}
                       title={!v.in_stock && preorder ? preorder.text : undefined} onClick={() => { setVariant(v); setErr(null); }}>
-                      {dot && <span aria-hidden="true" className="shop-wn-swatch" style={{ background: dot }} />}
+                      {dot && <span aria-hidden="true" className="shop-wn-swatch" data-kleur="" style={{ background: dot }} />}
                       <span className="shop-wn-variant-name">{[v.size, colorways.length ? null : v.color].filter(Boolean).join(', ') || tNL("Standaard")}</span>
                       <small>{eur(v.price)}{own ? `, ${own}` : ''}{!v.in_stock ? `, ${tNL("uitverkocht")}` : ''}</small>
                     </button>
@@ -261,29 +262,34 @@ export function WonenProductView(props) {
                 })}
               </div>
             </div>
-          )}
-          {dims && (
+          )}{!nieuw() && <>{dims && (
             <div className="shop-wn-buydims">
               <DimensionDrawing dims={dims} seat={seat} />
               <a href="#shop-wn-maten" className="shop-wn-textlink">{tNL("Alle maten")}</a>
             </div>
-          )}
-          <dl className="shop-wn-facts">
+          )}<dl className="shop-wn-facts">
             {facts.map((x) => <div key={x.k}><dt>{x.k}</dt><dd>{x.v}</dd></div>)}
-          </dl>
-          <PreorderNotice preorder={preorder} variant={variant} />
-          <StoreAvailability api={api} refId={p.ref} variant={variant} />
+          </dl></>}
+          <PreorderNotice preorder={preorder} variant={variant} />{!nieuw() && (<StoreAvailability api={api} refId={p.ref} variant={variant} />)}
           <Personalisation fields={extras?.personalisation} values={pers} onChange={setPers} missing={missing} />
           {props.typeBox || null}
           <div className="shop-wn-addrow">
             <select aria-label={tNL("Aantal")} value={qty} onChange={(e) => setQty(Number(e.target.value))}>
               {Array.from({ length: maxQty }, (_, i) => <option key={i + 1} value={i + 1}>{i + 1}</option>)}
             </select>
-            <button type="button" className="shop-wn-add" onClick={add}>{tNL("In winkelwagen")}</button>
+            <button type="button" className="shop-wn-add" onClick={add}>{winkelWoord("In winkelwagen")}</button>
           </div>
           <Err text={err} />
           {msg && <div role="status" className="shop-wn-msg">{msg} <a href={`${root}/winkelwagen`} onClick={nav(go, '/winkelwagen')}>{tNL("Naar winkelwagen")}</a></div>}
           {estimate && <p className="shop-wn-note">{estimate}</p>}
+          {nieuw() && <><dl className="shop-wn-facts">
+            {facts.map((x) => <div key={x.k}><dt>{x.k}</dt><dd>{x.v}</dd></div>)}
+          </dl><StoreAvailability api={api} refId={p.ref} variant={variant} />{material && <p className="shop-wn-material"><span>{tNL("Materiaal")}</span> {material}</p>}{dims && (
+            <div className="shop-wn-buydims">
+              <DimensionDrawing dims={dims} seat={seat} />
+              <a href="#shop-wn-maten" className="shop-wn-textlink">{tNL("Alle maten")}</a>
+            </div>
+          )}</>}
           <SampleButton api={api} p={p} go={go} />
           {(plus.express?.buy_now || wish || compare) && (
             <div className="shop-wn-secondary">

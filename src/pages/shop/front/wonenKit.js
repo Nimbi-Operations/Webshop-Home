@@ -1,6 +1,6 @@
 // Stijl Wonen (layout header/card_style/product_page/category_header/footer = 'wonen'): pure hulpjes voor de
 // productkaart, de productpagina (maten in beeld, feitenlijst, levertijd) en de secties per ruimte.
-// Geen API-verzoeken, geen DOM: los te testen (wonenKit.test.js). Opmaak: front/wonenCss.js.
+// Geen API-verzoeken, geen DOM: los te testen. Opmaak: front/wonenCss.js.
 
 import { tNL, tNLt } from '../../../i18n/tNL';
 
